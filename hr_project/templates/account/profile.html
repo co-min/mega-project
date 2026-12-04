@@ -1,0 +1,316 @@
+{% extends 'base.html' %}
+{% block title %}프로필 · Mega Coffee HR{% endblock %}
+{% block nav_profile_active %}active{% endblock %}
+
+{% block content %}
+<style>
+  .profile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #eef2f7;
+  }
+  
+  .profile-info {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  
+  .profile-avatar {
+    position: relative;
+  }
+  
+  .profile-avatar-img {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  }
+  
+  .profile-avatar-placeholder {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  }
+  
+  .profile-avatar-badge {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 28px;
+    height: 28px;
+    background: #2563eb;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    font-size: 14px;
+  }
+  
+  .profile-name {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  
+  .profile-role-badge {
+    display: inline-block;
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  
+  .field-display {
+    padding: 10px 12px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+  }
+  
+  .profile-actions {
+    display: flex;
+    align-items: center;
+  }
+  
+  .btn-edit-profile {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2);
+  }
+  
+  .btn-edit-profile:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  }
+  
+  .store-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+  }
+  
+  .store-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  
+  .store-icon {
+    width: 40px;
+    height: 40px;
+    background: #dbeafe;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+  }
+  
+  .store-card {
+    padding: 1rem;
+    background: #f8fafc;
+    border: 2px solid #2563eb;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .store-name {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  
+  .store-address {
+    font-size: 0.875rem;
+    color: #64748b;
+  }
+  
+  .empty-store {
+    padding: 2rem;
+    text-align: center;
+    color: #64748b;
+  }
+
+
+  .dev-credits-divider {
+    margin: 1rem 0 0.5rem 0;
+    border: 0;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .dev-credits-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end; /* 아래쪽 정렬로 더 차분하게 */
+    opacity: 0.6; /* 전체적으로 투명도를 주어 눈에 덜 띄게 함 */
+    transition: opacity 0.3s;
+  }
+
+  .dev-credits-container:hover {
+    opacity: 1; /* 마우스 올렸을 때만 선명하게 */
+  }
+
+  .dev-item {
+    font-size: 0.75rem; /* 글자 크기를 줄여 작게 표시 */
+    color: #64748b;
+  }
+
+  .dev-item strong {
+    color: #334155;
+    font-weight: 600;
+  }
+
+  .dev-item .role {
+    color: #94a3b8;
+    margin-left: 4px;
+  }
+
+  .dev-github-link {
+    text-decoration: none;
+    color: #94a3b8;
+    font-size: 0.7rem;
+    margin-left: 5px;
+  }
+  
+  .dev-github-link:hover {
+    color: #2563eb;
+  }
+
+  /* ===== 모바일 ===== */
+  @media (max-width: 768px) {
+    .profile-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .profile-name { font-size: 1.2rem; }
+    .profile-actions { width: 100%; }
+    .btn-edit-profile { width: 100%; justify-content: center; }
+    .store-card { flex-direction: column; gap: 8px; }
+    .dev-credits-container { flex-direction: column; gap: 8px; }
+  }
+</style>
+
+<div class="page-header">
+  <h1>프로필</h1>
+</div>
+
+<div class="card">
+  <div class="profile-header">
+    <div class="profile-info">
+      <div class="profile-avatar" onclick="document.getElementById('profileImageInput').click()">
+        <div class="profile-avatar-placeholder">
+          {{ user.username|first|upper }}
+        </div>
+        <form id="profileImageForm" method="post" enctype="multipart/form-data" style="display: none;">
+          {% csrf_token %}
+          <input type="file" id="profileImageInput" name="profile_image" accept="image/*" onchange="document.getElementById('profileImageForm').submit()">
+        </form>
+      </div>
+      <div>
+        <h2 class="profile-name">{{ user.username }}</h2>
+        <span class="profile-role-badge"> {{ user.username }}님, 좋은 하루 되세요 ^_^ </span>
+      </div>
+    </div>
+    
+    <div class="profile-actions">
+      <a href="{% url 'accounts:profile_edit' %}" class="btn-edit-profile">✏️ 프로필 수정</a>
+    </div>
+  </div>
+
+  <div class="form-grid">
+    <div class="form-field">
+      <label>👤 이름</label>
+      <div class="field-display">{{ user.username }}</div>
+    </div>
+    <div class="form-field">
+      <label>📧 이메일</label>
+      <div class="field-display">{{ user.email }}</div>
+    </div>
+  </div>
+  
+</div>
+
+<div class="card">
+  <div class="store-section-header">
+    <div class="store-section-title">
+      <div class="store-icon">🏪</div>
+      <h2>내 매장</h2>
+    </div>
+    {% if not user.store %}
+    <button class="btn">+ 매장 추가</button>
+    {% endif %}
+  </div>
+  
+  <div>
+    {% if user.store %}
+    <div class="store-card">
+      <div>
+        <div class="store-name">{{ user.store.name }}</div>
+        <div class="store-address">{{ user.store.address }}</div>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-store">
+      등록된 매장이 없습니다.
+    </div>
+    {% endif %}
+  </div>
+</div>
+<hr class="dev-credits-divider">
+<div class="dev-credits-container">
+  <div style="display: flex; gap: 20px;">
+    <div class="dev-item">
+      Developers
+    </div>
+
+    <div class="dev-item">
+      <strong>정회윤</strong><span class="role">Backend</span>
+      <a href="https://github.com/hoeyun" class="dev-github-link" target="_blank">🔗GitHub</a>
+    </div>
+    
+    <div style="width: 3px; height: 3px; background: #cbd5e1; border-radius: 50%; align-self: center;"></div>
+
+    <div class="dev-item">
+      <strong>이정민</strong><span class="role">Frontend</span>
+      <a href="https://github.com/jeongmin" class="dev-github-link" target="_blank">🔗GitHub</a>
+    </div>
+  </div>
+  
+  <div class="dev-item" style="font-style: italic; font-size: 0.7rem;">
+    © 2026 Mega Coffee HR Project
+  </div>
+</div>
+{% endblock %}

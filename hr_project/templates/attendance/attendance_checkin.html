@@ -1,0 +1,325 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>출근 체크인 · Mega Coffee</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #fffbeb;
+    }
+
+    /* ── 전체 컨테이너: 4:3 화면 기준 ── */
+    .checkin-container {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── 왼쪽 브랜드 패널 (45%) ── */
+    .left-panel {
+      flex: 0 0 45%;
+      /* background: #FDB717 */
+      background: linear-gradient(160deg, #fde68a 5%, #fbbf24 40%, #FDB717 100%);
+      /* background: linear-gradient(160deg, #fef3c7 0%, #fde68a 60%, #fbbf24 100%); */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 4vh 3vw;
+      overflow: hidden;
+    }
+
+    .brand-logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 3vh;
+    }
+    .brand-logo-wrap img {
+      width: clamp(36px, 5vh, 52px);
+      height: clamp(36px, 5vh, 52px);
+    }
+    .brand-name {
+      font-size: clamp(1.4rem, 3.2vh, 2rem);
+      font-weight: 900;
+      color: #78350f;
+      letter-spacing: -0.5px;
+    }
+
+    .promo-image-wrap {
+      width: min(280px, 32vw);
+      aspect-ratio: 640 / 802;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.18);
+      margin-bottom: 3vh;
+    }
+    .promo-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .promo-text {
+      text-align: center;
+    }
+    .promo-text h2 {
+      font-size: clamp(1.1rem, 2.6vh, 1.6rem);
+      color: #78350f;
+      margin: 0 0 0.5vh;
+      font-weight: 800;
+    }
+    .promo-text p {
+      color: #92400e;
+      font-size: clamp(0.85rem, 1.8vh, 1.05rem);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    /* ── 오른쪽 키패드 패널 (55%) ── */
+    .right-panel {
+      flex: 0 0 55%;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 3vh 4vw;
+      overflow: hidden;
+    }
+
+    .checkin-form {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* 시간 표시 */
+    .time-display {
+      text-align: center;
+      margin-bottom: 2.2vh;
+    }
+    .checkin-title {
+      font-size: clamp(0.75rem, 1.4vh, 0.9rem);
+      color: #78350f;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 0.4vh;
+    }
+    .current-time {
+      font-size: clamp(2rem, 5.5vh, 3.4rem);
+      font-weight: 800;
+      color: #111827;
+      line-height: 1;
+      margin-bottom: 0.5vh;
+    }
+    .current-date {
+      font-size: clamp(0.85rem, 1.6vh, 1rem);
+      color: #6b7280;
+    }
+
+    /* 메시지 */
+    .message {
+      padding: 0.7vh 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.5vh;
+      text-align: center;
+      font-size: clamp(0.85rem, 1.6vh, 1rem);
+      font-weight: 600;
+    }
+    .message.success  { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .message.error    { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .message.warning  { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+
+    /* PIN 표시 */
+    .pin-display {
+      background: #f9fafb;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 1.6vh 1rem;
+      text-align: center;
+      font-size: clamp(1.6rem, 3.8vh, 2.4rem);
+      letter-spacing: 0.8rem;
+      margin-bottom: 1.8vh;
+      min-height: clamp(52px, 8vh, 72px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    /* 키패드 그리드 */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(6px, 1.2vh, 12px);
+    }
+
+    .key {
+      background: #ffffff;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      height: clamp(52px, 10.5vh, 88px);
+      font-size: clamp(1.1rem, 2.8vh, 1.8rem);
+      font-weight: 600;
+      color: #1f2937;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .key:hover  { background: #f3f4f6; border-color: #d1d5db; }
+    .key:active { transform: scale(0.94); }
+
+    .key.backspace { background: #f3f4f6; }
+    .key.backspace:hover { background: #e5e7eb; }
+
+    .key.confirm {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+      font-size: clamp(0.9rem, 2vh, 1.2rem);
+      font-weight: 700;
+    }
+    .key.confirm:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <div class="checkin-container">
+
+    <!-- 왼쪽: 브랜드 -->
+    <div class="left-panel">
+      <div class="brand-logo-wrap">
+        <span class="brand-name">MEGA COFFEE</span>
+      </div>
+      <div class="promo-image-wrap">
+        <img src="{% static 'img/jake_image_mega.jpg' %}" alt="프로모션 이미지">
+      </div>
+      <div class="promo-text">
+        <h2>직원 출퇴근 관리</h2>
+        <p>4자리 PIN을 입력하여<br>출퇴근을 기록하세요.</p>
+      </div>
+    </div>
+
+    <!-- 오른쪽: 키패드 -->
+    <div class="right-panel">
+      <div class="checkin-form">
+
+        <div class="time-display">
+          <div class="checkin-title">MEGA COFFEE HR</div>
+          <div class="current-time" id="currentTime">--:--</div>
+          <div class="current-date" id="currentDate">----년 --월 --일</div>
+        </div>
+
+        {% if messages %}
+          {% for message in messages %}
+            {% if '출근' in message.message or '퇴근' in message.message or 'PIN' in message.message or '올바르지' in message.message or '출석' in message.message %}
+              <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+
+        <form method="post" action="{% url 'attendances:checkin_and_out' %}" id="checkinForm">
+          {% csrf_token %}
+          <div class="pin-display" id="pinDisplay">----</div>
+          <input type="hidden" name="pin" id="pinInput" value="">
+
+          <div class="keypad">
+            <button type="button" class="key" onclick="addDigit('1')">1</button>
+            <button type="button" class="key" onclick="addDigit('2')">2</button>
+            <button type="button" class="key" onclick="addDigit('3')">3</button>
+            <button type="button" class="key" onclick="addDigit('4')">4</button>
+            <button type="button" class="key" onclick="addDigit('5')">5</button>
+            <button type="button" class="key" onclick="addDigit('6')">6</button>
+            <button type="button" class="key" onclick="addDigit('7')">7</button>
+            <button type="button" class="key" onclick="addDigit('8')">8</button>
+            <button type="button" class="key" onclick="addDigit('9')">9</button>
+            <button type="button" class="key backspace" onclick="backspace()">⌫</button>
+            <button type="button" class="key" onclick="addDigit('0')">0</button>
+            <button type="button" class="key confirm" onclick="submitPin()">확인</button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let pin = '';
+    const pinDisplay = document.getElementById('pinDisplay');
+    const pinInput   = document.getElementById('pinInput');
+    const form       = document.getElementById('checkinForm');
+
+    function updateDisplay() {
+      pinDisplay.textContent = pin.length === 0
+        ? '----'
+        : '●'.repeat(pin.length) + '-'.repeat(4 - pin.length);
+      pinInput.value = pin;
+    }
+
+    function addDigit(digit) {
+      if (pin.length < 4) { pin += digit; updateDisplay(); }
+    }
+
+    function backspace() {
+      pin = pin.slice(0, -1);
+      updateDisplay();
+    }
+
+    function submitPin() {
+      if (pin.length === 4) { form.submit(); }
+      else { alert('4자리 PIN을 입력해주세요.'); }
+    }
+
+    // 키보드 지원
+    document.addEventListener('keydown', e => {
+      if (e.key >= '0' && e.key <= '9') addDigit(e.key);
+      else if (e.key === 'Backspace') backspace();
+      else if (e.key === 'Enter') submitPin();
+    });
+
+    function updateTime() {
+      const now = new Date();
+      const hh  = String(now.getHours()).padStart(2, '0');
+      const mm  = String(now.getMinutes()).padStart(2, '0');
+      const y   = now.getFullYear();
+      const mo  = String(now.getMonth() + 1).padStart(2, '0');
+      const d   = String(now.getDate()).padStart(2, '0');
+      const wd  = ['일','월','화','수','목','금','토'][now.getDay()];
+      document.getElementById('currentTime').textContent = `${hh}:${mm}`;
+      document.getElementById('currentDate').textContent = `${y}년 ${mo}월 ${d}일 ${wd}요일`;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // 메시지 자동 숨김
+    const msgs = document.querySelectorAll('.message');
+    if (msgs.length > 0) {
+      setTimeout(() => {
+        msgs.forEach(m => {
+          m.style.transition = 'opacity 0.5s';
+          m.style.opacity = '0';
+          setTimeout(() => m.remove(), 500);
+        });
+        pin = ''; updateDisplay();
+      }, 3000);
+    }
+  </script>
+</body>
+</html>

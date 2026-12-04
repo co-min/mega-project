@@ -1,8 +1,10 @@
 from django.urls import path
 from . import views
 
+app_name = 'attendances'
 urlpatterns = [
-    path('', views.attendance_view, name='attendance'),
-    path('checkin/', views.attendance_checkin_view, name='attendance_checkin'),
-    path('checkout/', views.attendance_checkout_view, name='attendance_checkout'),
+    path('', views.attendance_view, name='attendances'),
+    path('checkin_and_out/', views.attendance_checkin_and_out_view, name='checkin_and_out'),
+    path('update/', views.admin_update_attendance_view, name='update'),
+    path('break/', views.add_break_time_view, name ='break')
 ]
